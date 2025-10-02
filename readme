@@ -1,0 +1,120 @@
+# Movie Analysis ETL
+
+## Overview
+A compact, production-ready ETL and reporting pipeline for movie data:
+- Extracts data from CSVs (IMDb-like and Box Office).
+- Transforms, validates types, and merges datasets.
+- Loads visualizations (interactive display or saved to files).
+- Generates an HTML report for business stakeholders.
+
+## Key Features
+- Robust CSV reading with UTF-8 BOM handling.
+- Clean transformations: normalized titles, extracted release year, numeric coercion.
+- Visualizations: rating vs revenue scatter (colored by year), Top-10 revenue bar chart.
+- CLI for end-to-end runs with options to show/save/report.
+- HTML reporting via Jinja2 templates.
+
+## Project Structure
+movie_analysis/
+data/
+ETL/
+init.py
+extract.py
+transform.py
+load.py
+templates/
+report.html.j2
+utils/
+config.py
+reporting.py
+main.py
+cli.py
+requirements.txt
+
+## Data Inputs
+- `data/movie_metadata.csv` with columns: `FILM, STARS, RATING, VOTES`
+  - Example: `Fifty Shades of Grey (2015),4,3.9,34846`
+- `data/box_office_data.csv` with columns: `tên phim, doanh thu`
+  - Example: `Fifty Shades of Grey,571000000`
+
+The pipeline:
+- Renames and normalizes columns.
+- Extracts `năm` from the movie title, strips it from `tên phim`.
+- Merges by `tên phim`.
+- Coerces numeric types for `điểm`, `rating`, `số lượt đánh giá`, `doanh thu`.
+
+## Quick Start (Windows)
+
+### 1) Environment Setup
+```powershell
+cd D:\movie_analysis
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --no-cache-dir -r requirements.txt
+```
+
+If low disk on C:, for current session:
+```powershell
+set TMP=D:\tmp
+set TEMP=D:\tmp
+```
+
+### 2) Run classic script (shows plots)
+```powershell
+python main.py
+```
+
+### 3) Run CLI (flexible: save images + HTML report)
+Typer booleans use enable/disable flags:
+- Enable: `--show`, `--save`, `--report`
+- Disable: `--no-show`, `--no-save`, `--no-report`
+
+Examples:
+```powershell
+# Save plots + generate HTML report without opening windows
+python cli.py run --report --save --no-show
+
+# Show windows and also save plots + report
+python cli.py run --report --save --show
+
+# Custom input paths/output dir
+python cli.py run --imdb-csv data/movie_metadata.csv --box-office-csv data/box_office_data.csv --output-dir data/plots --report --save --no-show
+```
+
+## Outputs
+- Plots: `data/plots/`
+  - `scatter_doanhthu_vs_diem.png`
+  - `top10_doanhthu.png`
+- HTML report: `data/report.html`
+
+## Configuration
+Uses pydantic-settings (.env):
+- `plot_dpi` (default: 200)
+
+`.env` example:
+```dotenv
+PLOT_DPI=200
+```
+
+## Logging
+CLI includes structured logging via `loguru`.
+
+## Data Validation (Lightweight)
+- Numeric coercion and dropping rows missing `điểm`, `doanh thu`, `năm`.
+- Consider Great Expectations for enterprise-grade checks.
+
+## Troubleshooting
+- Plots not showing: run with `--show` or open files under `data/plots/`.
+- Encoding: ensure CSVs are UTF-8; reader uses `encoding='utf-8-sig'`.
+- Disk space: set `TMP`/`TEMP` to D: and use `--no-cache-dir` with pip.
+- Typer flags: use `--no-show` instead of `--show False`.
+
+## Roadmap
+- Great Expectations
+- Parquet outputs
+- Prefect/Airflow orchestration
+- Streamlit dashboard
+- CI/CD with GitHub Actions
+
+## License
+Add your preferred license (e.g., MIT).
